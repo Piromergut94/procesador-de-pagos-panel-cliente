@@ -1,6 +1,7 @@
+import { functionUrl } from "./supabaseUrl";
+
 export const CLUB_HOST = "portal-pagos.clubdelseguro.cl";
-export const RESOLVE_URL =
-  "https://ovukfntlauhftpwymvdr.supabase.co/functions/v1/resolve-portal-company";
+export const RESOLVE_URL = functionUrl("resolve-portal-company");
 
 const RESERVED = new Set([
   "dashboard",

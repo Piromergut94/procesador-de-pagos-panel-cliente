@@ -3,8 +3,10 @@
   to = "/index.html"
   status = 200
 
+# La rama develop se publica contra PAID-test, aunque Netlify tenga variables de producción.
+[context.develop]
+  command = "npm run build:test"
 
-
-
-
-
+[context.develop.environment]
+  VITE_SUPABASE_URL = "https://gsiazrhfthunshebynbc.supabase.co"
+  VITE_SUPABASE_SERVICE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzaWF6cmhmdGh1bnNoZWJ5bmJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTgxNDMsImV4cCI6MjExMzA5NDE0M30.V7QchTW6uGiJd06yGqwq1j7LuGAsdVaCd7WQVL5XTrU"

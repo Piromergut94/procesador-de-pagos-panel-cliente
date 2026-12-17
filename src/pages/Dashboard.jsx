@@ -10,10 +10,10 @@ import {
   getCustomerInfoFromStorage,
 } from '../utils/storage'
 import { useCompany } from '../CompanyContext'
+import { functionUrl } from '../supabaseUrl'
 import './Dashboard.css'
 
-const API_URL =
-  'https://ovukfntlauhftpwymvdr.supabase.co/functions/v1/get-customer-info'
+const API_URL = functionUrl('get-customer-info')
 
 const filterActiveCustomerProducts = (products) => {
   if (!Array.isArray(products)) return []
@@ -317,7 +317,7 @@ function Dashboard() {
       }
 
       const response = await fetch(
-        'https://ovukfntlauhftpwymvdr.supabase.co/functions/v1/start-inscription-oneclick',
+        functionUrl('start-inscription-oneclick'),
         {
           method: 'POST',
           headers: {

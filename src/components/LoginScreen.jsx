@@ -4,10 +4,10 @@ import Header from './Header'
 import LoginForm from './LoginForm'
 import Footer from './Footer'
 import { useCompany } from '../CompanyContext'
+import { functionUrl } from '../supabaseUrl'
 import './LoginScreen.css'
 
-const FIND_CUSTOMER_URL =
-  'https://ovukfntlauhftpwymvdr.supabase.co/functions/v1/find-customer'
+const FIND_CUSTOMER_URL = functionUrl('find-customer')
 
 function LoginScreen() {
   const [rut, setRut] = useState('')

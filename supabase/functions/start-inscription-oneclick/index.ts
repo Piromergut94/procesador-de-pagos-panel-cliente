@@ -71,7 +71,16 @@ Deno.serve(async (req)=>{
       headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
-  const portalHost = (await primaryPortalHost(customer.company_id ?? 1)) || "portal-pagos.clubdelseguro.cl";
+  const portalHost = await primaryPortalHost(customer.company_id ?? 1);
+  if (!portalHost) {
+    return new Response(JSON.stringify({
+      status: "error",
+      message: "missing_portal_host"
+    }), {
+      status: 409,
+      headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
+  }
   const url = "https://webpay3g.transbank.cl/rswebpaytransaction/api/oneclick/v1.2/inscriptions";
   const payload = {
     username: normalizeName(customer.name || ""),
