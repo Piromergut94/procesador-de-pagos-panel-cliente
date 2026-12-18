@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { functionUrl } from '../supabaseUrl'
 import './PaymentCard.css'
 
 function PaymentCard({
@@ -10,7 +11,7 @@ function PaymentCard({
   const [debts, setDebts] = useState([])
   const [loadingDebts, setLoadingDebts] = useState(false)
   const [loadedDebtsCustomerToken, setLoadedDebtsCustomerToken] = useState(null)
-  const [webpayAvailable, setWebpayAvailable] = useState(true)
+  const [onetapProvider, setOnetapProvider] = useState('transbank')
   const [onetapAvailable, setOnetapAvailable] = useState(true)
   const [recurringAvailable, setRecurringAvailable] = useState(true)
   const [recurringProvider, setRecurringProvider] = useState('transbank')
@@ -97,10 +98,9 @@ function PaymentCard({
       .then((res) => res.json())
       .then((data) => {
         if (!data) return
-        if (data.webpay === false) setWebpayAvailable(false)
         if (data.onetap && typeof data.onetap.available === 'boolean') {
           setOnetapAvailable(data.onetap.available)
-          setWebpayAvailable(Boolean(data.onetap.available && data.onetap.provider === 'transbank'))
+          if (data.onetap.provider) setOnetapProvider(data.onetap.provider)
         }
         if (data.recurring && typeof data.recurring.available === 'boolean') {
           setRecurringAvailable(data.recurring.available)
@@ -110,12 +110,46 @@ function PaymentCard({
       .catch(() => {})
   }, [customerToken])
 
+  const payWithMercadoPago = async () => {
+    const anonKey = import.meta.env.VITE_SUPABASE_SERVICE_ANON_KEY
+    const res = await fetch(functionUrl('mp-checkout'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+      },
+      body: JSON.stringify({
+        action: 'create',
+        customer_token: customerToken,
+        debt_ids: overdueDebts.map((d) => d.id),
+        return_url: `${window.location.origin}/mp/return`,
+      }),
+    })
+    const json = await res.json().catch(() => ({}))
+
+    if (!res.ok || !json.url) {
+      console.error('❌ Error creando pago en Mercado Pago:', json)
+      setPayError('No se pudo iniciar el pago. Intenta nuevamente.')
+      return
+    }
+
+    // Para volver a este mismo panel sin pasar el token a Mercado Pago.
+    sessionStorage.setItem('mp_dashboard_path', window.location.pathname)
+    window.location.assign(json.url)
+  }
+
   const handlePayAll = async () => {
     if (overdueDebts.length === 0) return
 
     try {
       setIsPaying(true)
       setPayError(null)
+
+      if (onetapProvider === 'mercadopago') {
+        await payWithMercadoPago()
+        return
+      }
 
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webpay-integration`
 
@@ -320,7 +354,7 @@ function PaymentCard({
               <strong>{formatAmountCLP(totalToPay)}</strong>
             </div>
 
-            {onetapAvailable && webpayAvailable ? (
+            {onetapAvailable ? (
             <button
               className="pay-button"
               onClick={handlePayAll}

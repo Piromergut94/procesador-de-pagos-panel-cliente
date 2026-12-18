@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { isProduction } from "./environment.ts";
 
 export type TransbankConfig = {
   credentialId: number | null;
@@ -8,7 +9,9 @@ export type TransbankConfig = {
   source: "table" | "env";
 };
 
-const CLUB_PORTAL = "portal-pagos.clubdelseguro.cl";
+// En pruebas sale de company_domains o de PORTAL_HOST; nunca del portal real.
+const CLUB_PORTAL = Deno.env.get("PORTAL_HOST")?.trim().toLowerCase() ||
+  (isProduction() ? "portal-pagos.clubdelseguro.cl" : "");
 const CHILD_COMMERCE_FALLBACK = "597052844543";
 
 function serviceClient(): SupabaseClient {
@@ -140,7 +143,7 @@ export async function returnUrlAllowed(companyId: number, returnUrl: string): Pr
   if (host === "paid.cl" && slug && (url.pathname === `/${slug}` || url.pathname.startsWith(`/${slug}/`))) {
     return true;
   }
-  return companyId === 1 && host === CLUB_PORTAL;
+  return companyId === 1 && CLUB_PORTAL !== "" && host === CLUB_PORTAL;
 }
 
 export async function primaryPortalHost(companyId: number | null): Promise<string> {
