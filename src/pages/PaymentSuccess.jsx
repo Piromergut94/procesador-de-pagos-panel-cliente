@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import { functionUrl } from '../supabaseUrl'
 import './PaymentSuccess.css'
 
-const API_URL = 'https://ovukfntlauhftpwymvdr.supabase.co/functions/v1/finish-inscription-webpay'
+const API_URL = functionUrl('finish-inscription-webpay')
 
 function PaymentSuccess() {
   const { customer_token } = useParams()

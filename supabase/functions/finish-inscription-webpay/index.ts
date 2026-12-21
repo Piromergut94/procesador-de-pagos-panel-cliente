@@ -2,6 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { getTransbankConfig } from "../_shared/transbankConfig.ts";
+import { isProduction } from "../_shared/environment.ts";
 console.log("Function started");
 function normalizeName(name) {
   return name.normalize("NFD") // separa acentos
@@ -178,20 +179,23 @@ Deno.serve(async (req)=>{
         .eq("customer_id", customer.id)
         .eq("tbk_user", encrypted.data);
     }
-    const payload = {
-      customer: customer.id,
-      card_type: obj.card_type,
-      card_number: obj.card_number,
-      gateway: "transbank_oneclick" // ej: "transbank"
-    };
-    const response = await fetch("https://api.clubdelseguro.cl/api/payment-methods/newPagosAttached", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-    await response.json().catch(() => ({}));
+    // Los ids de prueba se repiten con los reales: solo producción avisa a Club del Seguro.
+    if (isProduction()) {
+      const payload = {
+        customer: customer.id,
+        card_type: obj.card_type,
+        card_number: obj.card_number,
+        gateway: "transbank_oneclick" // ej: "transbank"
+      };
+      const response = await fetch("https://api.clubdelseguro.cl/api/payment-methods/newPagosAttached", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      await response.json().catch(() => ({}));
+    }
     return new Response(JSON.stringify({
       success: true
     }), {
