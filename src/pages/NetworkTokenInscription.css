@@ -61,6 +61,13 @@
   border: 1px solid var(--nt-line);
 }
 
+.nt-merchant-logo--icon {
+  object-fit: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
 .nt-merchant-initials {
   background: var(--nt-ink);
   color: #fff;

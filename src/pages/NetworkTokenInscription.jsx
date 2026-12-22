@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EvervaultProvider, Card } from '@evervault/react'
 import { useCompany } from '../CompanyContext'
+import clubIcon from '../assets/club-del-seguro-icono.png'
 import './NetworkTokenInscription.css'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const ANON_KEY = import.meta.env.VITE_SUPABASE_SERVICE_ANON_KEY
-const CLUB_LOGO =
-  'https://ovukfntlauhftpwymvdr.supabase.co/storage/v1/object/public/assets/logo-cds.jpeg'
 
 const FAILURE_REASONS = [
   'Sin cupo disponible',
@@ -159,7 +158,9 @@ function CardPreview({ payload, holder }) {
 
 function Shell({ company, children, onBack }) {
   const name = company?.branding?.display_name || 'Club del Seguro'
-  const logo = company?.branding?.logo_url || (company?.mode === 'current' ? CLUB_LOGO : '')
+  // El espacio es cuadrado y chico: el logo horizontal del Club se recortaba, va solo el auto.
+  const isClub = company?.mode === 'current'
+  const logo = isClub ? clubIcon : company?.branding?.logo_url
   return (
     <div className="nt-inscription">
       <div className="nt-wrap">
@@ -171,7 +172,7 @@ function Shell({ company, children, onBack }) {
           ) : (
             <div className="nt-merchant">
               {logo ? (
-                <img src={logo} alt="" className="nt-merchant-logo" />
+                <img src={logo} alt="" className={`nt-merchant-logo${isClub ? ' nt-merchant-logo--icon' : ''}`} />
               ) : (
                 <span className="nt-merchant-initials">{name.slice(0, 2).toUpperCase()}</span>
               )}
