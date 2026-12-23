@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EvervaultProvider, Card } from '@evervault/react'
 import { useCompany } from '../CompanyContext'
@@ -113,6 +113,19 @@ function clientFriendlyInscriptionError(message) {
   return text
 }
 
+/**
+ * Identificador de dispositivo de Mercado Pago (antifraude): el script deja
+ * window.MP_DEVICE_SESSION_ID. Si no carga, la inscripción sigue sin él.
+ */
+function loadMercadoPagoDeviceId() {
+  const src = 'https://www.mercadopago.com/v2/security.js'
+  if (document.querySelector(`script[src="${src}"]`)) return
+  const script = document.createElement('script')
+  script.src = src
+  script.setAttribute('view', 'checkout')
+  document.head.appendChild(script)
+}
+
 function BrandBadge({ brand }) {
   return <span className="nt-badge">{brandLabel(brand)}</span>
 }
@@ -217,7 +230,13 @@ function NetworkTokenInscription() {
   const appId = state.evervault_app_id || ''
   const teamId = state.evervault_team_id || undefined
   const backupEnabled = state.backup_card_enabled === true
+  const enrollChargeAmount = state.enroll_charge_amount || null
+  const enrollChargeAllBrands = state.enroll_charge_brands === 'all'
   const merchantName = company?.branding?.display_name || 'Club del Seguro'
+
+  useEffect(() => {
+    if (enrollChargeAmount) loadMercadoPagoDeviceId()
+  }, [enrollChargeAmount])
 
   // step: 'form' | 'success' | 'error' | 'backup-form' | 'backup-success' | 'backup-error'
   const [step, setStep] = useState('form')
@@ -304,6 +323,9 @@ function NetworkTokenInscription() {
               name: holderName.trim(),
               identification: { type: 'RUT', number: holderRut.trim() },
             },
+            ...(window.MP_DEVICE_SESSION_ID
+              ? { device_id: window.MP_DEVICE_SESSION_ID }
+              : {}),
           }),
         },
       )
@@ -658,8 +680,9 @@ function NetworkTokenInscription() {
         </EvervaultProvider>
 
         <p className="nt-security-note">
-          Validamos tu tarjeta sin cobrarte nada (autorización de $0). No verás un cargo en tu
-          cartola por esta verificación.
+          {!enrollChargeAmount
+            ? 'Validamos tu tarjeta sin cobrarte nada (autorización de $0). No verás un cargo en tu cartola por esta verificación.'
+            : `${enrollChargeAllBrands ? 'Para' : 'Si tu tarjeta es Visa, para'} verificarla te cobramos $${enrollChargeAmount} y los devolvemos automáticamente. Según tu banco, la devolución puede tardar unos días en aparecer en tu cartola.`}
         </p>
         <p className="nt-security-note">
           El número de tu tarjeta viaja cifrado directo a una bóveda certificada PCI DSS. No lo
